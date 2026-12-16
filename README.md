@@ -94,15 +94,6 @@ first, then one per update in input order.
 `selected` and keeps `uncovered` in input leg order. `status` is `COMPLETE`
 exactly when `uncovered` is empty, including an empty timetable.
 
-## Assignment coverage
-
-| Rubric area | Where it is covered |
-| --- | --- |
-| Duty rules (20) | `polaris/core.py::duty_problems` and `duty_wait`; `DutyRulesTest` covers 15/14-minute connections, 90/91-minute spans, the single-leg span, station mismatches and the 1–3-leg limit |
-| Plan selection (30) | `choose_plan` enumerates all feasible 0/1/2-duty subsets and ranks `(-legs, crews, wait)`; `SelectionTest` covers coverage, crew and wait tie-breaks plus the greedy trap; `SelectionPropertyTest` checks 120 seeded random cases against an independent enumeration |
-| Replanning and validation (20) | `timetable_at` accumulates updates; `plan_day` plans every snapshot and self-validates; `validate.py` checks label, IDs, crew limit, overlaps, legality, uncovered and status; `ReplanningTest` and `ValidatorTest` |
-| Tests and reproducibility (10) | 43 standard-library tests, no dependencies, checked-in example output, end-to-end CLI tests |
-| Written answer (20) | `DECISIONS.md` — the candidate-authored prose; the scaffold lists every required point |
 
 ## Layout
 
