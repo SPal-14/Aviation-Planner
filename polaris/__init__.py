@@ -1,5 +1,3 @@
-"""Polaris Aviation take-home planner."""
-
 from .core import (
     BASE_SNAPSHOT,
     MAX_CREWS,

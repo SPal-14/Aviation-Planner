@@ -1,11 +1,3 @@
-"""Validator for planner output.
-
-The validator is intentionally independent of :func:`polaris.core.choose_plan`:
-it re-resolves the timetable from the snapshot label and re-checks the rules.
-It answers "is this a feasible plan, reported correctly?" and never "is this
-the best plan?", so a legal but suboptimal plan passes.
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -23,10 +15,6 @@ from .core import (
 
 
 def validate_plan(plan: Mapping[str, Any], problem: Problem) -> list[str]:
-    """Return every reason ``plan`` is not a feasible, correctly reported plan.
-
-    An empty list means the plan passes.
-    """
     if not isinstance(plan, Mapping):
         return ["plan must be a JSON object"]
 
@@ -116,7 +104,6 @@ def validate_plan(plan: Mapping[str, Any], problem: Problem) -> list[str]:
 
 
 def validate_output(output: Mapping[str, Any], problem: Problem) -> list[str]:
-    """Validate a whole planner document: label order and every plan."""
     if not isinstance(output, Mapping):
         return ["output must be a JSON object"]
 

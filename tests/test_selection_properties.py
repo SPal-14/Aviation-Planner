@@ -1,10 +1,3 @@
-"""Seeded random checks that selection is exact and every result validates.
-
-These do not replace the hand-written cases; they guard against subtle
-selection bugs across many timetables. The reference key is computed with a
-separate, deliberately simple enumeration.
-"""
-
 from __future__ import annotations
 
 import random
@@ -65,7 +58,6 @@ def random_problem(rng: random.Random):
 
 
 def reference_key(problem, timetable):
-    """Best (legs, crews, wait) key by a flat enumeration of all subsets."""
     legal = [
         duty
         for duty in problem.duties.values()
@@ -76,7 +68,7 @@ def reference_key(problem, timetable):
         for subset in combinations(legal, size):
             used = {leg_id for duty in subset for leg_id in duty.leg_ids}
             if sum(len(duty.leg_ids) for duty in subset) != len(used):
-                continue  # a leg may appear only once
+                continue
             key = (
                 -len(used),
                 len(subset),

@@ -1,5 +1,3 @@
-"""End-to-end checks of the command-line runner."""
-
 from __future__ import annotations
 
 import json

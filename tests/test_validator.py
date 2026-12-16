@@ -1,5 +1,3 @@
-"""Tests for the separately callable validator."""
-
 from __future__ import annotations
 
 import json
@@ -31,7 +29,6 @@ class ValidatorTest(unittest.TestCase):
         self.assertEqual(validate_output(plan_day(self.problem), self.problem), [])
 
     def test_legal_but_suboptimal_plan_is_accepted(self):
-        # P2 + P4 covers four legs instead of five; that is still feasible.
         candidate = plan(
             selected=["P2", "P4"], uncovered=["L3"], status="PARTIAL"
         )
@@ -118,7 +115,6 @@ class ValidatorTest(unittest.TestCase):
         self.assertTrue(any("expected 'PARTIAL'" in error for error in errors), errors)
 
     def test_rejects_duty_that_became_illegal_after_update(self):
-        # P1 spans 95 minutes once L3 arrives at 95.
         candidate = plan(
             snapshot="delay-L3",
             selected=["P1", "P4"],

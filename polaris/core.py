@@ -40,20 +40,17 @@ class Update:
 
 @dataclass(frozen=True)
 class Problem:
-
     legs: Mapping[str, Leg]
     duties: Mapping[str, Duty]
     updates: tuple[Update, ...]
 
     @property
     def snapshot_names(self) -> list[str]:
-        """``base`` followed by one snapshot per update, in input order."""
         return [BASE_SNAPSHOT, *(update.name for update in self.updates)]
 
 
 @dataclass(frozen=True)
 class Selection:
-
     selected: tuple[str, ...]
     uncovered: tuple[str, ...]
     status: str
@@ -128,11 +125,6 @@ def load_problem(data: Mapping[str, Any]) -> Problem:
 
 
 def timetable_at(problem: Problem, snapshot: str) -> dict[str, Leg]:
-    """Return the timetable for ``base`` or for an update snapshot.
-
-    Updates accumulate: snapshot ``u3`` includes ``u1``, ``u2`` and ``u3``.
-    Origin and destination never change, only ``depart`` and ``arrive``.
-    """
     if snapshot == BASE_SNAPSHOT:
         return dict(problem.legs)
 
@@ -153,11 +145,6 @@ def timetable_at(problem: Problem, snapshot: str) -> dict[str, Leg]:
 
 
 def duty_problems(duty: Duty, timetable: Mapping[str, Leg]) -> list[str]:
-    """Return every reason ``duty`` cannot be flown against ``timetable``.
-
-    An empty list means the duty is legal. Messages are human-readable and are
-    reused by the validator so a rejected plan says exactly what is wrong.
-    """
     problems: list[str] = []
 
     if not 1 <= len(duty.leg_ids) <= MAX_LEGS_PER_DUTY:
@@ -209,7 +196,6 @@ def duty_problems(duty: Duty, timetable: Mapping[str, Leg]) -> list[str]:
 
 
 def duty_wait(duty: Duty, timetable: Mapping[str, Leg]) -> int:
-    """Total waiting time between consecutive legs of a legal duty."""
     legs = [timetable[leg_id] for leg_id in duty.leg_ids]
     return sum(
         following.depart - previous.arrive

@@ -1,5 +1,3 @@
-"""Tests for duty rules, selection, replanning and the written example."""
-
 from __future__ import annotations
 
 import json
@@ -43,8 +41,6 @@ def selected_at(problem, snapshot: str):
 
 
 class WorkedExampleTest(unittest.TestCase):
-    """The example from the pack, including the delay and its expected output."""
-
     def setUp(self):
         self.problem = load_problem(
             json.loads((EXAMPLES / "example_input.json").read_text())
@@ -173,7 +169,6 @@ class DutyRulesTest(unittest.TestCase):
 
 class SelectionTest(unittest.TestCase):
     def test_greedy_longest_duty_first_loses_coverage(self):
-        """P1 has the most legs, but taking it blocks a better pair."""
         legs = [
             make_leg("L1", "A", "B", 0, 20),
             make_leg("L2", "B", "C", 35, 55),
@@ -192,8 +187,6 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(best.covered, 4)
         self.assertEqual(best.uncovered, ("L3",))
 
-        # A greedy planner that takes the longest duty first (P1, three legs)
-        # can add nothing disjoint, so it stops at three covered legs.
         greedy = selected_at(make_problem(legs, {"P1": ["L1", "L2", "L3"]}), "base")
         self.assertEqual(greedy.covered, 3)
         self.assertGreater(best.covered, greedy.covered)
@@ -327,8 +320,6 @@ class ReplanningTest(unittest.TestCase):
 
 
 class WrittenExampleTest(unittest.TestCase):
-    """The small before/after example used in DECISIONS.md."""
-
     def setUp(self):
         self.problem = load_problem(
             json.loads((EXAMPLES / "written_example.json").read_text())
@@ -349,18 +340,15 @@ class WrittenExampleTest(unittest.TestCase):
         l1_before, l2, l3 = before["L1"], before["L2"], before["L3"]
         l1_after = after["L1"]
 
-        # Base: P1 connects with exactly 15 minutes and is legal.
         self.assertEqual(l2.depart - l1_before.arrive, 15)
         self.assertEqual(duty_problems(self.problem.duties["P1"], before), [])
 
-        # After the delay: P1 connects with 0 minutes and becomes illegal.
         self.assertEqual(l2.depart - l1_after.arrive, 0)
         reasons = duty_problems(self.problem.duties["P1"], after)
         self.assertTrue(
             any("leaves 0 min" in reason for reason in reasons), reasons
         )
 
-        # P2 still connects with 25 minutes, so it takes over.
         self.assertEqual(l3.depart - l1_after.arrive, 25)
         self.assertEqual(duty_problems(self.problem.duties["P2"], after), [])
 
