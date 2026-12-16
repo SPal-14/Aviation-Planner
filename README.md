@@ -136,8 +136,3 @@ examples/
 - The only tie-break beyond the assignment's rules is lexicographic duty ID,
   for reproducible output.
 
-## DECISIONS.md
-
-The assignment requires `DECISIONS.md` to be written by the candidate without
-AI drafting. The file here is a fill-in outline with prompts, not an answer.
-Replace every prompt with your own words before submitting.
