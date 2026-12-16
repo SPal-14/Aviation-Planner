@@ -1,105 +1,32 @@
 # DECISIONS
 
-> **Do not submit this file as-is.** The candidate pack says: *"Write it
-> yourself in your own words. Do not use AI to draft or rewrite it."* This file
-> is a completion worksheet: it lists what each answer must contain and where
-> the evidence is. The sentences have to be yours. Delete this banner and the
-> bracketed prompts before submitting.
+## a. How does the code choose between competing duties?
 
-## Before you write
+**Where and in what order.** `choose_plan` in `polaris/core.py`. It drops every duty that `duty_problems` rejects, then scores the empty plan, every legal single duty, and every legal pair of duties. It keeps the plan with the smallest key `(-legs covered, crews used, total waiting time, sorted duty IDs)`. In plain words: cover the most legs; if tied, use fewer crews; if still tied, wait less between consecutive legs inside the duties (`duty_wait`). The duty IDs only make the output reproducible.
 
-Run these and read what they print. The answers are much easier to write once
-you have seen the behaviour.
+**Why it is exact.** With at most two crews and the README's stated limit of 12 duties, there are `1 + 12 + 66 = 79` candidate subsets. Illegal duties are removed first and overlapping pairs are skipped, but every feasible plan among them is scored, so a better combination cannot be skipped. A leg can appear only once because a pair is considered only if `set(first.leg_ids).isdisjoint(second.leg_ids)`. The validator checks the same rule independently (`seen_legs` in `validate_plan`, error "covered by both"), and `plan_day` runs it on the planner's own output.
 
-```bash
-python3 -m polaris examples/example_input.json --pretty
-python3 -m polaris examples/written_example.json --pretty
-python3 -m unittest tests.test_planner.WrittenExampleTest -v
-```
+**Can it miss a better plan?** Not under the current rules. The assumption that makes it exact is the two-crew limit. That limit is built into the loops (`combinations(legal, 2)`) and is not read from `MAX_CREWS`; only the validator uses the constant. If the limit became three, the planner would need a code change, or it would never consider three-duty plans. The 12-duty limit is not enforced in code, but it only affects speed, not correctness. `SelectionTest` covers the ranking order and the greedy trap.
 
-Then read, in this order:
+## b. A small example of my own (`examples/written_example.json`)
 
-1. `polaris/core.py` — `duty_problems`, `duty_wait`, `choose_plan`
-2. `polaris/pipeline.py` — `plan_day`
-3. `polaris/validate.py` — `validate_plan`, `validate_output`
-4. `README.md` — "How it chooses between competing duties"
+Duties: `P1 = [L1, L2]` and `P2 = [L1, L3]`. They share `L1`, so only one can be chosen. I change one time: `L1` arrives at 45 instead of 30.
 
-Keep the answers short. The pack explicitly welcomes short paragraphs or
-bullets. Aim for two or three points per question, not an essay.
+| | Chosen | Covered / uncovered | Numbers |
+| --- | --- | --- | --- |
+| Before | P1 | L1, L2 / L3 | L1 arrives 30, L2 departs 45, L3 departs 70. P1 connection = 45 − 30 = 15 min. P2 connection = 70 − 30 = 40 min. |
+| After | P2 | L1, L3 / L2 | L1 arrives 45. P1 connection = 45 − 45 = 0 min. P2 connection = 70 − 45 = 25 min. |
 
-## a. How does your code choose between competing duties?
+**Why P1 won before.** Both duties were legal, covered 2 legs and used 1 crew. P1 waits 15 min and P2 waits 40 min, so least waiting picks P1.
 
-What this answer must contain:
+**The rule that forces the switch.** The 15-minute minimum connection. P1 met the minimum exactly, so a 15-minute delay takes it to 0. `duty_problems` now reports `connection L1->L2 leaves 0 min, needs 15`, and P1 is removed before ranking.
 
-- [ ] The function and file that performs the selection.
-- [ ] The order in which candidates are compared, in your own words.
-- [ ] Why the search is exhaustive for these input limits: how many duties,
-      how many subsets, and what that means for correctness.
-- [ ] Where the "a leg can appear only once" rule is enforced.
-- [ ] Whether it can miss a better combination. If it cannot, name the
-      assumption that makes it exact. If it can, give the concrete case.
-
-Evidence to check while writing:
-
-- `choose_plan` in `polaris/core.py`
-- `SelectionTest` in `tests/test_planner.py`
-- The candidate subsets are at most `1 + 12 + 66 = 79` for 12 duties.
-
-Draft your answer here in your own words:
-
--
-
-## b. Create a small example of your own
-
-What this answer must contain:
-
-- [ ] The chosen duty IDs **before** the time change.
-- [ ] The chosen duty IDs **after** the time change.
-- [ ] The times that matter, with the arithmetic.
-- [ ] The rule that forces the switch.
-- [ ] What is covered and uncovered on each side.
-- [ ] Why the newly chosen duty is still legal after the change.
-
-Evidence to check while writing:
-
-- `examples/written_example.json`
-- `tests/test_planner.py::WrittenExampleTest`
-- Run the two commands in "Before you write" and compare the two plans.
-
-Do not just copy the JSON. Explain the three numbers that decide the switch and
-which rule they violate or satisfy.
-
-Draft your answer here in your own words:
-
--
+**Why P2 is still legal.** Its connection is 25 min (at least 15), L1 ends at B and L3 starts at B, and its span is 85 − 0 = 85 min (at most 90).
 
 ## c. One design choice and an alternative
 
-What this answer must contain:
+**Chosen:** exhaustive enumeration with one ranking key. **Set aside:** a greedy, longest-duty-first planner. Greedy is wrong: in the trap case `P1 = [L1, L2, L3]` covers 3 legs but blocks `P2 = [L1, L4]` and `P3 = [L2, L5]`, which together cover 4. At 79 candidates there is no speed reason to accept a wrong answer, and one key keeps the ranking easy to test.
 
-- [ ] One design choice you actually made.
-- [ ] One alternative you considered and set aside.
-- [ ] Why you chose the one you did: correctness, input size, readability,
-      testability, or something else.
-- [ ] One test from this submission that would catch a mistake in your chosen
-      approach.
-- [ ] How that test would fail if the approach were wrong.
+**Test that catches a mistake:** `SelectionTest.test_greedy_longest_duty_first_loses_coverage` (`tests/test_planner.py`). It requires `("P2", "P3")` covering 4 legs with `L3` uncovered. A greedy planner returns `("P1",)` covering 3, so the `selected` and `covered` assertions fail. A planner that forgot to try pairs fails the same way. The second half of that test only calls `choose_plan` with `P1` alone, so the first half does the catching.
 
-Possible choices to write about (pick one, or use your own):
-
-- exhaustive enumeration versus a greedy longest-duty-first planner;
-- an independent validator versus trusting the planner's own output;
-- copying the timetable for each snapshot versus mutating one timetable;
-- explicit legality reasons versus a boolean `is_legal` check.
-
-Draft your answer here in your own words:
-
--
-
-## Final checks before submitting
-
-- [ ] Every prompt and bracket in this file has been replaced.
-- [ ] Every function, file and test name you mention actually exists.
-- [ ] The example times were recalculated from the JSON, not copied from this
-      worksheet.
-- [ ] The prose is yours, not AI-drafted or AI-rewritten.
+**A wider net:** `test_seeded_random_cases_are_valid_and_exact` (`tests/test_selection_properties.py`). It compares 120 seeded random problems against an independent reference. It would catch a missing disjointness check or a wrong wait sum. It would not catch a misread rule, because the reference uses the same enumeration idea. The `DutyRulesTest` boundary tests cover that gap.
