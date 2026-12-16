@@ -1,0 +1,43 @@
+{
+  "legs": [
+    {
+      "id": "L1",
+      "origin": "A",
+      "destination": "B",
+      "depart": 0,
+      "arrive": 30
+    },
+    {
+      "id": "L2",
+      "origin": "B",
+      "destination": "C",
+      "depart": 45,
+      "arrive": 65
+    },
+    {
+      "id": "L3",
+      "origin": "B",
+      "destination": "E",
+      "depart": 70,
+      "arrive": 85
+    }
+  ],
+  "proposals": {
+    "P1": [
+      "L1",
+      "L2"
+    ],
+    "P2": [
+      "L1",
+      "L3"
+    ]
+  },
+  "updates": [
+    {
+      "name": "delay-L1",
+      "leg": "L1",
+      "depart": 0,
+      "arrive": 45
+    }
+  ]
+}
