@@ -1,15 +1,3 @@
-"""Core model, duty rules and exact plan selection for the Polaris planner.
-
-Rules implemented here come straight from the assignment:
-
-* a duty is 1-3 distinct legs in order, proposed exactly as listed;
-* consecutive legs must connect at the same station with a gap of at least
-  15 minutes;
-* a duty's span, first departure to final arrival, must be at most 90 minutes;
-* a plan uses at most two duties (one per crew) and no leg twice;
-* plans are compared by (most legs covered, fewest crews, least wait).
-"""
-
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
@@ -29,8 +17,6 @@ STATUS_PARTIAL = "PARTIAL"
 
 @dataclass(frozen=True)
 class Leg:
-    """One flight, with times in minutes from midnight."""
-
     id: str
     origin: str
     destination: str
@@ -40,16 +26,12 @@ class Leg:
 
 @dataclass(frozen=True)
 class Duty:
-    """A proposed sequence of one to three leg IDs, in flight order."""
-
     id: str
     leg_ids: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class Update:
-    """A named, cumulative replacement of one leg's departure and arrival."""
-
     name: str
     leg_id: str
     depart: int
@@ -58,7 +40,6 @@ class Update:
 
 @dataclass(frozen=True)
 class Problem:
-    """Everything a planning run needs, in input order."""
 
     legs: Mapping[str, Leg]
     duties: Mapping[str, Duty]
@@ -72,7 +53,6 @@ class Problem:
 
 @dataclass(frozen=True)
 class Selection:
-    """The outcome of choosing duties for one timetable."""
 
     selected: tuple[str, ...]
     uncovered: tuple[str, ...]
@@ -82,11 +62,6 @@ class Selection:
 
 
 def load_problem(data: Mapping[str, Any]) -> Problem:
-    """Build a :class:`Problem` from parsed JSON, rejecting malformed structure.
-
-    The assignment guarantees well-formed input. These checks are still cheap
-    and turn a silently wrong plan into a clear error.
-    """
     if not isinstance(data, Mapping):
         raise ValueError("input must be a JSON object")
 
@@ -243,16 +218,6 @@ def duty_wait(duty: Duty, timetable: Mapping[str, Leg]) -> int:
 
 
 def choose_plan(problem: Problem, timetable: Mapping[str, Leg]) -> Selection:
-    """Pick the best plan for one timetable.
-
-    Enumerates every legal subset of at most :data:`MAX_CREWS` duties whose
-    legs are pairwise disjoint, then keeps the minimum key
-
-        (-legs covered, crews used, total wait, sorted duty IDs)
-
-    The first three keys are the assignment's ranking. The last key only makes
-    otherwise-acceptable ties deterministic.
-    """
     legal = [
         duty
         for duty in problem.duties.values()
