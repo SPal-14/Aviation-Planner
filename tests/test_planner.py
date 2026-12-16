@@ -318,6 +318,77 @@ class ReplanningTest(unittest.TestCase):
             ["base", "u1", "u2"],
         )
 
+    def test_no_updates_produces_only_the_base_plan(self):
+        problem = make_problem(
+            [make_leg("L1", "A", "B", 0, 20)],
+            {"P1": ["L1"]},
+        )
+        self.assertEqual(
+            plan_day(problem),
+            {
+                "plans": [
+                    {
+                        "snapshot": "base",
+                        "selected": ["P1"],
+                        "uncovered": [],
+                        "status": "COMPLETE",
+                    }
+                ]
+            },
+        )
+
+    def test_no_proposals_with_updates_still_reports_each_snapshot(self):
+        problem = make_problem(
+            [make_leg("L1", "A", "B", 0, 20)],
+            {},
+            [{"name": "u1", "leg": "L1", "depart": 0, "arrive": 25}],
+        )
+        self.assertEqual(
+            plan_day(problem),
+            {
+                "plans": [
+                    {
+                        "snapshot": "base",
+                        "selected": [],
+                        "uncovered": ["L1"],
+                        "status": "PARTIAL",
+                    },
+                    {
+                        "snapshot": "u1",
+                        "selected": [],
+                        "uncovered": ["L1"],
+                        "status": "PARTIAL",
+                    },
+                ]
+            },
+        )
+
+    def test_an_illegal_duty_can_become_legal_after_an_update(self):
+        problem = make_problem(
+            [make_leg("L1", "A", "B", 0, 100)],
+            {"P1": ["L1"]},
+            [{"name": "u1", "leg": "L1", "depart": 0, "arrive": 90}],
+        )
+        self.assertEqual(
+            plan_day(problem),
+            {
+                "plans": [
+                    {
+                        "snapshot": "base",
+                        "selected": [],
+                        "uncovered": ["L1"],
+                        "status": "PARTIAL",
+                    },
+                    {
+                        "snapshot": "u1",
+                        "selected": ["P1"],
+                        "uncovered": [],
+                        "status": "COMPLETE",
+                    },
+                ]
+            },
+        )
+
 
 class WrittenExampleTest(unittest.TestCase):
     def setUp(self):

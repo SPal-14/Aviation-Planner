@@ -48,9 +48,10 @@ The final component only makes otherwise-acceptable ties reproducible; the
 output sorts `selected` IDs, and `uncovered` follows the input leg order.
 
 Why this is exact: with at most 12 duties there are only `1 + 12 + 66 = 79`
-candidate subsets. The search checks all of them, so it cannot miss a better
-combination for these limits. The disjointness test enforces "a leg can appear
-only once in the chosen plan", and illegal duties are never considered.
+candidate subsets. The search considers all of them; illegal duties are dropped
+first and overlapping pairs are rejected, so every feasible plan is scored and
+a better combination cannot be missed for these limits. The disjointness test
+enforces "a leg can appear only once in the chosen plan".
 
 The greedy alternative fails. In
 `tests/test_planner.py::SelectionTest::test_greedy_longest_duty_first_loses_coverage`,
