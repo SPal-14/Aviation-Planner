@@ -1,7 +1,6 @@
 # Polaris Aviation day planner
 
-An exact planner for the "Plan a day with two crews" assignment: check the
-proposed duties, choose the best two-crew plan, replan after each delay, and
+An exact planner to check the proposed duties, choose the best two-crew plan, replan after each delay, and
 validate the result before returning it.
 
 Standard library only. Tested on Python 3.14; needs 3.10 or newer.
