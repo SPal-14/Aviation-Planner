@@ -1,5 +1,3 @@
-"""Command-line entry point: plan an input file, or validate a plan file."""
-
 from __future__ import annotations
 
 import argparse
